@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Alpha Command - Raj Sir</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-blue: #58a6ff;
+            --emergency-red: #f85149;
+            --happy-green: #3fb950;
+            --card-bg: rgba(22, 27, 34, 0.9);
+        }
+
+        body {
+            background-color: #010409;
+            color: #c9d1d9;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0; padding: 10px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        #login-screen, #main-panel { width: 100%; max-width: 600px; }
+        #main-panel { display: none; }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px; margin: 10px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: transform 0.3s;
+        }
+
+        /* ৩ডি এআই ফেস অ্যানিমেশন 🤖 */
+        .ai-face-container {
+            perspective: 1000px;
+            margin-bottom: 20px;
+        }
+
+        .ai-face-box {
+            width: 120px; height: 120px;
+            background: radial-gradient(circle, #161b22, #000);
+            border-radius: 50%;
+            margin: 0 auto;
+            border: 3px solid var(--primary-blue);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            box-shadow: 0 0 30px var(--primary-blue);
+            animation: float 4s ease-in-out infinite; /* ভাসমান অ্যানিমেশন */
+            transition: 0.5s transform;
+        }
+
+        .ai-face-box:hover {
+            transform: rotateY(20deg) rotateX(10deg); /* ৩ডি মুভমেন্ট */
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .eyes-container { display: flex; gap: 20px; }
+        .eye {
+            width: 18px; height: 18px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+            transition: 0.5s;
+            box-shadow: 0 0 10px var(--primary-blue);
+        }
+
+        /* স্মার্ট হোম কন্ট্রোল বাটন 💡 */
+        .home-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-top: 15px;
+        }
+
+        .device-btn {
+            background: #161b22;
+            border: 1px solid #30363d;
+            padding: 15px; border-radius: 10px;
+            color: white; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center;
+            transition: 0.3s;
+        }
+
+        .device-btn.active {
+            border-color: var(--happy-green);
+            box-shadow: 0 0 15px rgba(63, 185, 80, 0.3);
+        }
+
+        .icon { font-size: 24px; margin-bottom: 5px; }
+
+        /* চ্যাট স্টাইল */
+        #chat-display {
+            height: 150px; overflow-y: auto; background: #000;
+            border-radius: 8px; padding: 10px; margin-bottom: 10px;
+            border-left: 3px solid var(--primary-blue); text-align: left;
+        }
+
+        input { width: 60%; padding: 10px; background: #161b22; border: 1px solid #30363d; color: white; border-radius: 5px; }
+        button { padding: 10px 15px; background: #1f6feb; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen" class="glass-card">
+        <h2>🔐 রাজ স্যার, পিন দিন</h2>
+        <input type="password" id="pin" placeholder="1234">
+        <button onclick="unlock()">আনলক</button>
+    </div>
+
+    <div id="main-panel">
+        <div class="glass-card">
+            <div class="ai-face-container">
+                <div class="ai-face-box" id="aiFace">
+                    <div class="eyes-container">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                </div>
+            </div>
+            <h1 style="font-size: 18px;">রাজ স্যার, আমি আপনার স্মার্ট হোম নিয়ন্ত্রণে প্রস্তুত।</h1>
+        </div>
+
+        <div class="glass-card">
+            <h3>🏠 স্মার্ট হোম কন্ট্রোল</h3>
+            <div class="home-grid">
+                <div class="device-btn" id="lightBtn" onclick="toggleDevice('lightBtn', 'লাইট')">
+                    <span class="icon">💡</span>
+                    <span>স্মার্ট লাইট</span>
+                </div>
+                <div class="device-btn" id="fanBtn" onclick="toggleDevice('fanBtn', 'ফ্যান')">
+                    <span class="icon">🌀</span>
+                    <span>স্মার্ট ফ্যান</span>
+                </div>
+                <div class="device-btn" id="acBtn" onclick="toggleDevice('acBtn', 'এসি')">
+                    <span class="icon">❄️</span>
+                    <span>এসি কন্ট্রোল</span>
+                </div>
+                <div class="device-btn" id="lockBtn" onclick="toggleDevice('lockBtn', 'লক')">
+                    <span class="icon">🛡️</span>
+                    <span>মেইন গেট</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <div id="chat-display"></div>
+            <div style="margin-top: 10px;">
+                <input type="text" id="userInput" placeholder="কমান্ড দিন...">
+                <button onclick="handleChat()">পাঠান</button>
+            </div>
+        </div>
+
+        <button onclick="location.reload()" style="background: #da3633; margin: 10px;">লগ আউট</button>
+    </div>
+
+    <script>
+        function unlock() {
+            if(document.getElementById('pin').value === "1234") {
+                document.getElementById('login-screen').style.display = "none";
+                document.getElementById('main-panel').style.display = "block";
+                displayMsg("এআই", "স্বাগতম রাজ স্যার! আপনার সব সিস্টেম অনলাইন।");
+            }
+        }
+
+        // ডিভাইস টগল ফাংশন
+        function toggleDevice(id, name) {
+            const btn = document.getElementById(id);
+            btn.classList.toggle('active');
+            const status = btn.classList.contains('active') ? "চালু" : "বন্ধ";
+            displayMsg("এআই", `রাজ স্যার, আমি আপনার ${name} ${status} করেছি।`);
+        }
+
+        function handleChat() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            if(!text) return;
+
+            displayMsg("আপনি", text);
+            
+            // এআই ইমোশন রেসপন্স
+            const face = document.getElementById('aiFace');
+            if(text.includes("হাসপাতাল")) {
+                face.style.borderColor = "#f85149";
+                face.style.boxShadow = "0 0 30px #f85149";
+                displayMsg("এআই", "🚨 রাজ স্যার, আমি দ্রুত ব্যবস্থা নিচ্ছি!");
+            } else {
+                face.style.borderColor = "#58a6ff";
+                face.style.boxShadow = "0 0 30px #58a6ff";
+                displayMsg("এআই", `রাজ স্যার, আপনার '${text}' কমান্ডটি প্রসেস করা হচ্ছে।`);
+            }
+            input.value = "";
+        }
+
+        function displayMsg(sender, text) {
+            const display = document.getElementById('chat-display');
+            const color = sender === "আপনি" ? "#58a6ff" : "#3fb950";
+            display.innerHTML += `<p style="color:${color}"><strong>${sender}:</strong> ${text}</p>`;
+            display.scrollTop = display.scrollHeight;
+        }
+    </script>
+</body>
+</html>
